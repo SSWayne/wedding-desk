@@ -15,6 +15,7 @@ import {
 } from './model.js';
 import { currentActor } from './settings.js';
 import { uid, nameKey, cleanText } from './utils.js';
+import { parseRepo } from './github-publish.js';
 
 export { ValidationError, NotFoundError };
 
@@ -777,14 +778,14 @@ export async function saveHandover(raw, { actor = currentActor() } = {}) {
    ===================================================================== */
 
 const LOOKUP_KEY = 'lookup';
-const LOOKUP_DEFAULT = Object.freeze({ url: '', note: '', salt: null, last: null });
+const LOOKUP_DEFAULT = Object.freeze({ url: '', note: '', salt: null, last: null, repo: '' });
 
 export async function getLookupConfig() {
   return { ...LOOKUP_DEFAULT, ...((await db.getMeta(LOOKUP_KEY)) || {}) };
 }
 
 /**
- * 更新查詢設定（只接受 url、note、salt、last）。網址必須是 http(s)。
+ * 更新查詢設定（只接受 url、note、salt、last、repo）。repo 空白＝由查詢頁網址推出。網址必須是 http(s)。
  * @returns {Promise<object>} 更新後的設定
  */
 export async function saveLookupConfig(patch) {
@@ -803,6 +804,12 @@ export async function saveLookupConfig(patch) {
   if ('note' in patch) {
     next.note = cleanText(patch.note) || '';
     if (next.note.length > 60) errors.note = '顯示文字最多 60 個字';
+  }
+  if ('repo' in patch) {
+    const t = cleanText(patch.repo) || '';
+    const r = t ? parseRepo(t) : null;
+    if (t && !r) errors.repo = 'GitHub 專案請填「帳號/專案名稱」，例如 sswayne/wedding-desk';
+    next.repo = r ? `${r.owner}/${r.repo}` : '';
   }
   if ('salt' in patch) next.salt = patch.salt;
   if ('last' in patch) next.last = patch.last;

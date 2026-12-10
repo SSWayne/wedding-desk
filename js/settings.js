@@ -122,6 +122,25 @@ export function currentActor() {
   return { deviceId: s.device.id, deviceCode: s.device.code, operator: s.device.operator || null };
 }
 
+/* GitHub 鑰匙（一鍵發布座位查詢檔用）：獨立的 key，不放進設定物件，
+   也不進任何備份、禮金包、名單包；換電腦要重新貼上。 */
+const GITHUB_TOKEN_KEY = 'wedding-desk:github-token';
+
+export function loadGithubToken() {
+  try { return globalThis.localStorage?.getItem(GITHUB_TOKEN_KEY) || ''; } catch { return ''; }
+}
+
+export function saveGithubToken(token) {
+  try {
+    const t = String(token ?? '').trim();
+    if (t) globalThis.localStorage?.setItem(GITHUB_TOKEN_KEY, t);
+    else globalThis.localStorage?.removeItem(GITHUB_TOKEN_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** 測試用：清除快取。 */
 export function _resetSettingsCache() {
   cache = null;
