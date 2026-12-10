@@ -6,7 +6,7 @@
 
 ## 硬性限制
 
-- 只用 HTML5、CSS3、Vanilla JavaScript（ES Modules）。禁止前端框架、TypeScript、任何後端或伺服器資料庫、雲端同步。
+- 只用 HTML5、CSS3、Vanilla JavaScript（ES Modules）。禁止前端框架、TypeScript、任何後端或伺服器資料庫、雲端同步（唯一例外：使用者按「發布到網站」時把座位查詢檔送到自己的 GitHub 專案）。
 - Node.js 只用於 Vite 開發伺服器、`npm test` 與 `scripts/`，不可成為網站執行期的一部分。
 - 資料一律經由 `js/data-service.js` 寫入 IndexedDB；設定經由 `js/settings.js` 存 localStorage。
 - 禮金金額、關係、備註等資料絕不離開本機；QR 查詢檔（第 7 階段）只能有「姓名雜湊 → 桌號」。
@@ -47,9 +47,10 @@
 - **合併**：`analyzeDataPackage(pkg, local, decisions)` 每次選擇後重新計算整份計畫（不要增量修改）。規則：名單同名單包；桌次同名自動對應；賓客同名（含別名）不同 ID＝疑似同一人（必選：同一人→紀錄移過去並 bump `updatedAt`、對方 ID 留刪除紀錄）；同一賓客兩台都有金額＝待確認（兩筆都真／刪一筆，刪的留刪除紀錄）；兩台都報到只一台收禮＝預設合併（刪別台的只報到，人數取大）；只檢查「這次新加入的紀錄」造成的衝突，已在本機的不再問；**對方已經看過的不再問**（疑似同一人：本機那位也在對方名單裡；紀錄衝突：本機那筆對方也有）——雙向合併時第二台不需要再選，結果和第一台完全一致；「有紀錄的賓客不刪」依合併後的紀錄判斷（對方已把紀錄移走就可以刪）；本機刪除過的賓客若對方有他的紀錄，恢復該賓客（`updatedAt` 設為現在）並提示，禮金不可因合併消失；合併報到人數比的是各台報到總人數，只補不足；紅包編號重複＝不能合併。`applyDataPackage` 單一 transaction 再驗一次賓客存在與編號唯一，對方的 audit 以原 ID `put`（可重複匯入），合併紀錄存 meta `merges`。
 - **還原備份檔**：`restoreFromPackage` 換掉名單、桌次、紀錄、刪除紀錄、交班；異動紀錄保留本機再加入檔案的。
 - **禮金簿**：`ledger.js`（純函式，`ledgerByGuest`／`ledgerRecords`／`ledgerSummary`／`ledgerSheets`），統計看板的「列印禮金簿」「禮金簿 Excel」，範圍跟著本機／全部。隱藏金額模式下不提供。
-- **QR 自助查座位**：`seat-lookup.js`（純函式，收禮系統與查詢頁共用）：`nameKey` 正規化 → PBKDF2-SHA256（每場婚禮隨機鹽值存 meta `lookup.salt`、20000 次）取 16 位十六進位 → 桌名陣列（依 `compareTables`）。別名也產生雜湊；沒排座位的不放；檔案依雜湊排序。查詢檔絕不可加入姓名原文、男女方、關係、人數、金額或同桌名單；查詢頁只做完整比對。`lookup.html`＋`lookup-page.js` 是獨立頁面（vite 第二個 input），不碰 IndexedDB、不載入外部字型、`noindex`；讀 `seats.json`（`public/`，使用者自行放入並推送；不預先快取，SW 也不攔截）。下架＝`closedSeatFile()`（status closed）。管理頁 `lookup-admin.js`，設定用 `getLookupConfig`／`saveLookupConfig`（meta `lookup`：url、note、salt、last）。`last.listVersion` 和目前 `computeListVersion` 不同就提醒重新產生；婚禮日期過了仍是 open 就提醒下架。
+- **QR 自助查座位**：`seat-lookup.js`（純函式，收禮系統與查詢頁共用）：`nameKey` 正規化 → PBKDF2-SHA256（每場婚禮隨機鹽值存 meta `lookup.salt`、20000 次）取 16 位十六進位 → 桌名陣列（依 `compareTables`）。別名也產生雜湊；沒排座位的不放；檔案依雜湊排序。查詢檔絕不可加入姓名原文、男女方、關係、人數、金額或同桌名單；查詢頁只做完整比對。`lookup.html`＋`lookup-page.js` 是獨立頁面（vite 第二個 input），不碰 IndexedDB、不載入外部字型、`noindex`；讀 `seats.json`（`public/`；不預先快取，SW 也不攔截）。下架＝`closedSeatFile()`（status closed）。管理頁 `lookup-admin.js`，設定用 `getLookupConfig`／`saveLookupConfig`（meta `lookup`：url、note、salt、last（含 `published`）、repo）。在 github.io 開啟時查詢頁網址自動帶入。
+- **一鍵發布**：`github-publish.js`（純函式，fetch 可注入）用使用者自建的 fine-grained 權杖（只開該 repo 的 Contents: Read and write）經 GitHub API PUT `public/seats.json`（先 GET sha；409／422 重讀一次），推送觸發部署；`waitForLive` 輪詢網站上的 seats.json 直到 `generatedAt` 相同（換頁也繼續等，狀態在模組層 `pub`）。專案由查詢頁網址推出（`repoFromPagesUrl`），可用 `lookup.repo` 覆寫。鑰匙存 localStorage `wedding-desk:github-token`（`settings.js` 的 `loadGithubToken`／`saveGithubToken`），**不進設定物件、備份、禮金包、名單包**；畫面只顯示 `maskToken`。送出的只有查詢檔。沒有鑰匙時退回「下載檔案、自己到 GitHub 網頁上傳」。實測時攔截 `window.fetch` 模擬 GitHub，不可用真的鑰匙。注意：`lookup` 設定與 `wedding-desk:settings`（新人姓名、日期）都不在完整備份裡，換電腦要重填（github.io 上網址會自動帶入）。`last.listVersion` 和目前 `computeListVersion` 不同就提醒重新產生；婚禮日期過了仍是 open 就提醒下架。
 - **QR code**：`qrcode.js` 自己實作（位元組模式、等級 M、版本 1–10，最多 213 位元組），不經外部服務、不另裝套件。Reed-Solomon 與格式資訊有官方範例測試；改動後請使用者用手機實際掃描確認。立牌列印用 `#printArea` 內的 `@page` 設 A4／A5。
-- **部署**：同房子系統，`.github/workflows/deploy.yml`（`npm run check` 通過才部署到 GitHub Pages）。使用者用 GitHub Desktop 推送；這台電腦沒有 git／gh。
+- **部署**：同房子系統，`.github/workflows/deploy.yml`（`npm run check` 通過才部署到 GitHub Pages）。網址 https://sswayne.github.io/wedding-desk/（repo `SSWayne/wedding-desk`）。使用者**沒有 GitHub Desktop**，在 GitHub 網頁 Add file → Upload files 上傳（子資料夾的檔案要先點進該資料夾；不能上傳 `node_modules`、`dist`、`.claude`；`.github` 拖曳會漏掉，需在網頁上建立）；這台電腦沒有 git／gh。改完程式要列出改了哪些檔案（含路徑）給使用者上傳。
 - **PWA**：同房子系統。`src-sw/sw.js` 是範本，`vite.config.js` 打包時寫入預先快取清單與版本雜湊產生 `dist/sw.js`；開發模式不註冊。圖示用 `node scripts/make-icons.mjs` 產生（酒紅底、金色雙戒指，同 favicon）。實測正式版：`.claude/launch.json` 的 `wedding-desk-preview`（4174），測完 unregister 並清快取。
 - **注音首字**：`phonetic.js` 不用字典檔，用 `Intl.Collator('zh-TW-u-co-zhuyin')` 和 CLDR 的群組標記 `U+FDD0＋注音符號` 二分搜尋出注音第一個符號；拼音首字母由注音換算。多音字只拿得到排序讀音，姓氏的另一讀音補在 `EXTRA_READINGS`。不支援時 `phoneticSupported()` 為 false，介面要退回一般搜尋。不要為此另裝套件。
 - **搜尋**：收禮台與賓客名單共用 `guest-search.js`（`scoreGuest`／`searchGuests`），不要各寫一套。
