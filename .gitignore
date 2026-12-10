@@ -1,0 +1,10 @@
+# 套件與打包輸出（GitHub Actions 會重新安裝與打包）
+node_modules/
+dist/
+public/vendor/
+
+# 本機設定
+.claude/settings.local.json
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3b1420">
+  <!-- 收禮系統含賓客個資：不讓搜尋引擎收錄 -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="收禮台">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>婚禮收禮台</title>
+  <meta name="description" content="婚禮收禮金登記、賓客報到與座位查詢">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b1420'/%3E%3Ccircle cx='13' cy='18' r='6' fill='none' stroke='%23c8a46a' stroke-width='2.2'/%3E%3Ccircle cx='19' cy='18' r='6' fill='none' stroke='%23c8a46a' stroke-width='2.2'/%3E%3C/svg%3E">
+
+  <!-- 字型（外部，離線時改用系統字型「微軟正黑體」） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- 第三方依賴（集中於 /vendor，由 npm install 自動複製） -->
+  <script src="vendor/lucide.min.js" defer></script>
+  <script src="vendor/xlsx.full.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左側導覽列 -->
+    <aside class="sidebar" id="sidebar" aria-label="主選單">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22"><circle cx="12.5" cy="17" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="19.5" cy="17" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+        </span>
+        <div>
+          <div class="brand-name">婚禮收禮台</div>
+          <div class="brand-sub" id="brandSub">收禮金與座位查詢</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-foot" id="sidebarFoot">
+        <div class="storage-pill" id="storageStatus">
+          <span class="dot"></span><span class="txt">檢查資料庫…</span>
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-scrim" id="sidebarScrim" hidden></div>
+
+    <!-- 右側主要區域 -->
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="開啟選單" aria-controls="sidebar" aria-expanded="false">
+          <i data-lucide="menu" class="icon"></i>
+        </button>
+        <div class="topbar-title">
+          <div class="crumbs" id="crumbs">婚禮收禮台</div>
+          <h1 id="pageTitle">收禮台</h1>
+        </div>
+        <div class="topbar-tools">
+          <a class="device-chip" id="deviceChip" href="#/settings" title="本機裝置設定"></a>
+          <button type="button" class="icon-btn" id="hideAmountsBtn" aria-pressed="false" aria-label="隱藏金額" title="隱藏金額（收禮台旁有人看時）">
+            <i data-lucide="eye" class="icon"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="notice" id="vendorNotice" hidden></div>
+      <div class="install-hint" id="installHint" role="region" aria-label="加入主畫面提示" hidden></div>
+      <div class="notice notice-warning" id="setupNotice" role="region" aria-label="裝置設定提醒" hidden></div>
+
+      <main class="content" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">本系統需要啟用 JavaScript 才能運作。</p></noscript>
+</body>
+</html>
