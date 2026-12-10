@@ -1105,6 +1105,7 @@ input[type="range"] { width: 100%; accent-color: var(--color-accent); }
 /* ---------- 第 6 階段：合併、備份、禮金簿、PWA ---------- */
 .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .callout-danger { background: var(--color-danger-soft); color: var(--color-danger); border-color: var(--color-danger); }
+.callout-success { background: var(--color-success-soft); color: var(--color-success); border-color: var(--color-success); }
 .callout ul { margin: 0; padding-left: 1.2em; }
 .plain-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); }
 .table tr.total-row th, .table tr.total-row td { font-weight: var(--fw-semibold); border-top: 2px solid var(--color-border-strong, var(--color-border)); }
